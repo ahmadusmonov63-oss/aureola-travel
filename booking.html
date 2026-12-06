@@ -21,17 +21,30 @@
     }
     .shake-field {
       animation: shakeField 0.4s ease-in-out;
+    }
     html, body {
       overflow-x: hidden;
       max-width: 100vw;
     }
-    input, select, textarea {
-      font-size: 16px; /* iOS auto-zoom oldini oladi */
-    }
-    @media (min-width: 640px) {
+    /* iOS Safari 16px dan kichik maydonga bosilganda sahifani zoom qiladi.
+       Tailwind text-sm klassidan ustun turishi uchun !important kerak. */
+    @media (max-width: 639px) {
       input, select, textarea {
-        font-size: 0.875rem;
+        font-size: 16px !important;
       }
+    }
+    /* iOS sana/vaqt maydonlari: w-full ga qaramay konteynerdan chiqib ketadi,
+       bo'sh holatda balandligi kichrayadi va qiymat markazda turadi */
+    input[type="date"], input[type="time"] {
+      -webkit-appearance: none;
+      appearance: none;
+      display: block;
+      min-width: 0;
+      max-width: 100%;
+      min-height: 2.75rem;
+    }
+    input::-webkit-date-and-time-value {
+      text-align: left;
     }
   </style>
   <!-- Tailwind CSS (oldindan yig'ilgan: npm run build:css) -->
