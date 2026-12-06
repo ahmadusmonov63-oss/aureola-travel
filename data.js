@@ -1632,7 +1632,7 @@ async function syncExchangeRateFromBackend() {
 }
 
 // ==========================================
-// BIZNES ALOQA MA'LUMOTLARI (telefon, WhatsApp, Telegram)
+// BIZNES ALOQA MA'LUMOTLARI (telefon, WhatsApp, Telegram, email)
 // Admin panel → "Aloqa" bo'limida kiritiladi, serverdan /api/settings orqali keladi.
 // ==========================================
 function getContactInfo() {
@@ -1641,14 +1641,15 @@ function getContactInfo() {
     const cached = JSON.parse(localStorage.getItem("aureon_contact") || "null");
     if (cached) return cached;
   } catch (e) {}
-  return { phone: "", whatsapp: "", telegram: "" };
+  return { phone: "", whatsapp: "", telegram: "", email: "" };
 }
 
 function saveContactInfo(contact) {
   const c = {
     phone: (contact && contact.phone) || "",
     whatsapp: (contact && contact.whatsapp) || "",
-    telegram: (contact && contact.telegram) || ""
+    telegram: (contact && contact.telegram) || "",
+    email: (contact && contact.email) || ""
   };
   if (typeof window !== "undefined") window._aureonContact = c;
   try { localStorage.setItem("aureon_contact", JSON.stringify(c)); } catch (e) {}
@@ -1658,6 +1659,9 @@ function saveContactInfo(contact) {
 // Xat shablonlari uchun: raqam kiritilmagan bo'lsa "—" (namuna raqam hech qachon yuborilmaydi)
 function contactPhoneText() {
   return getContactInfo().phone || "—";
+}
+function contactEmailText() {
+  return getContactInfo().email || "—";
 }
 function contactTelegramText() {
   const tg = getContactInfo().telegram;
@@ -1669,7 +1673,7 @@ function escapeHtmlText(value) {
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
-// Sahifadagi #contact-links bloklariga qo'ng'iroq / WhatsApp / Telegram tugmalarini chiqaradi.
+// Sahifadagi #contact-links bloklariga qo'ng'iroq / email / WhatsApp / Telegram tugmalarini chiqaradi.
 // Hech narsa kiritilmagan bo'lsa, blok yashirin qoladi.
 function renderContactLinks() {
   if (typeof document === "undefined") return;
@@ -1682,6 +1686,9 @@ function renderContactLinks() {
   const links = [];
   if (telDigits) {
     links.push(`<a href="tel:${escapeHtmlText(telDigits)}" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold transition-colors"><i class="fa-solid fa-phone text-amber-400"></i><span>${escapeHtmlText(c.phone)}</span></a>`);
+  }
+  if (c.email) {
+    links.push(`<a href="mailto:${escapeHtmlText(c.email)}" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-semibold transition-colors"><i class="fa-solid fa-envelope"></i><span>${escapeHtmlText(c.email)}</span></a>`);
   }
   if (waDigits) {
     links.push(`<a href="https://wa.me/${escapeHtmlText(waDigits)}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold transition-colors"><i class="fa-brands fa-whatsapp"></i><span>WhatsApp</span></a>`);

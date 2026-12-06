@@ -1972,6 +1972,7 @@ function applyEmailTemplate(type) {
 
 Пожалуйста, ответьте на это письмо или напишите нам в Telegram / WhatsApp, чтобы подтвердить ваше участие и детали поездки:
 📞 Телефон / WhatsApp: ${contactPhoneText()}
+📧 Email: ${contactEmailText()}
 ✈️ Telegram: ${contactTelegramText()}
 
 С наилучшими пожеланиями,
@@ -1990,6 +1991,7 @@ Booking Details:
 
 Please reply to this email or reach out to us so we can finalize your itinerary and pickup arrangements:
 📞 Phone / WhatsApp: ${contactPhoneText()}
+📧 Email: ${contactEmailText()}
 ✈️ Telegram: ${contactTelegramText()}
 
 Best regards,
@@ -2008,6 +2010,7 @@ Sizning buyurtma tafsilotlaringiz:
 
 Sayohatni to'liq tasdiqlash va transport hamda gid xizmatini muvofiqlashtirish uchun ushbu xatga javob yozishingizni yoki quyidagi aloqa vositalari orqali bizga xabar berishingizni so'raymiz:
 📞 Telefon / WhatsApp: ${contactPhoneText()}
+📧 Email: ${contactEmailText()}
 ✈️ Telegram: ${contactTelegramText()}
 
 Sizga unutilmas sayohat tilaymiz!
@@ -2119,6 +2122,7 @@ Aureon Travel ✈️`;
 
 Если у вас возникли вопросы или вы хотите подобрать другие доступные даты, пожалуйста, свяжитесь с нашим отделом бронирования:
 📞 Телефон: ${contactPhoneText()}
+📧 Email: ${contactEmailText()}
 ✈️ Telegram: ${contactTelegramText()}
 
 С уважением, Aureon Travel ✈️`;
@@ -2130,6 +2134,7 @@ We regret to inform you that your reservation for "${tourTitle}" (ID: ${b.id}) h
 
 If you would like to reschedule or explore other tour dates, please feel free to reach out to us:
 📞 Phone: ${contactPhoneText()}
+📧 Email: ${contactEmailText()}
 ✈️ Telegram: ${contactTelegramText()}
 
 Best regards, Aureon Travel ✈️`;
@@ -2141,6 +2146,7 @@ Afsuski, "${tourTitle}" turiga bergan arizangiz (ID: ${b.id}) bekor qilindi.
 
 Boshqa qulay sanalarga ko'chirish yoki muqobil turlarni tanlash uchun operatorimizga murojaat qilishingiz mumkin:
 📞 Telefon: ${contactPhoneText()}
+📧 Email: ${contactEmailText()}
 ✈️ Telegram: ${contactTelegramText()}
 
 Hurmat bilan, Aureon Travel ✈️`;
@@ -2370,7 +2376,7 @@ async function restoreBackupFromFile() {
 
 
 // ==========================================
-// ALOQA MA'LUMOTLARI (telefon, WhatsApp, Telegram)
+// ALOQA MA'LUMOTLARI (telefon, WhatsApp, Telegram, email)
 // ==========================================
 async function loadContactForm() {
   const api = getApiUrl("/api/settings/admin");
@@ -2387,6 +2393,7 @@ async function loadContactForm() {
   const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ""; };
   set("contact-phone", c.phone);
   set("contact-whatsapp", c.whatsapp);
+  set("contact-email", c.email);
   set("contact-telegram", c.telegram ? "@" + c.telegram : "");
   updateContactPreview();
 }
@@ -2395,8 +2402,9 @@ function updateContactPreview() {
   const box = document.getElementById("contact-preview");
   if (!box) return;
   const phone = document.getElementById("contact-phone")?.value.trim() || "—";
+  const email = document.getElementById("contact-email")?.value.trim().toLowerCase() || "—";
   const tgRaw = (document.getElementById("contact-telegram")?.value.trim() || "").replace(/^https?:\/\/(t\.me|telegram\.me)\//i, "").replace(/^@/, "");
-  box.textContent = `📞 Telefon / WhatsApp: ${phone}\n✈️ Telegram: ${tgRaw ? "@" + tgRaw : "—"}`;
+  box.textContent = `📞 Telefon / WhatsApp: ${phone}\n📧 Email: ${email}\n✈️ Telegram: ${tgRaw ? "@" + tgRaw : "—"}`;
 }
 
 async function saveContactForm(e) {
@@ -2406,6 +2414,7 @@ async function saveContactForm(e) {
   const phone = document.getElementById("contact-phone")?.value.trim() || "";
   let whatsapp = document.getElementById("contact-whatsapp")?.value.trim() || "";
   const telegram = document.getElementById("contact-telegram")?.value.trim() || "";
+  const email = document.getElementById("contact-email")?.value.trim() || "";
   const sameAsPhone = document.getElementById("contact-whatsapp-same");
   if (sameAsPhone && sameAsPhone.checked) whatsapp = phone;
 
@@ -2416,14 +2425,14 @@ async function saveContactForm(e) {
     const res = await fetch(api, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ contact: { phone, whatsapp, telegram } })
+      body: JSON.stringify({ contact: { phone, whatsapp, telegram, email } })
     });
     if (res.status === 401) return;
     const data = await res.json().catch(() => ({}));
     if (resDiv) {
       resDiv.classList.remove("hidden");
       if (res.ok) {
-        saveContactInfo((data.settings && data.settings.contact) || { phone, whatsapp, telegram });
+        saveContactInfo((data.settings && data.settings.contact) || { phone, whatsapp, telegram, email });
         resDiv.className = "p-3 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200";
         resDiv.textContent = "✅ Saqlandi. Saytda, xat shablonlarida va emaillarda endi shu ma'lumotlar ko'rsatiladi.";
         loadContactForm();

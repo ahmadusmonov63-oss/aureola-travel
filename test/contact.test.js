@@ -16,24 +16,37 @@ after(async () => { await ctx.close(); });
 
 test('boshida aloqa ma\'lumotlari bo\'sh (namuna raqam ko\'rsatilmaydi)', async () => {
   const r = await api(base, 'GET', '/api/settings');
-  assert.deepEqual(r.json.contact, { phone: '', whatsapp: '', telegram: '' });
+  assert.deepEqual(r.json.contact, { phone: '', whatsapp: '', telegram: '', email: '' });
 });
 
 test('admin saqlagan aloqa ma\'lumotlari saytga ochiq beriladi, Telegram nomi tozalanadi', async () => {
   const save = await api(base, 'POST', '/api/settings', {
-    token, body: { contact: { phone: '+998 90 777 77 77', whatsapp: '+998907777777', telegram: 'https://t.me/aureon_travel' } }
+    token, body: { contact: { phone: '+998 90 777 77 77', whatsapp: '+998907777777', telegram: 'https://t.me/aureon_travel', email: ' Info.Aureon@Gmail.com ' } }
   });
   assert.equal(save.status, 200, save.text);
   const pub = await api(base, 'GET', '/api/settings');
-  assert.deepEqual(pub.json.contact, { phone: '+998 90 777 77 77', whatsapp: '+998907777777', telegram: 'aureon_travel' });
+  assert.deepEqual(pub.json.contact, { phone: '+998 90 777 77 77', whatsapp: '+998907777777', telegram: 'aureon_travel', email: 'info.aureon@gmail.com' });
 });
 
-test('noto\'g\'ri telefon yoki Telegram nomi rad etiladi', async () => {
-  for (const contact of [{ phone: 'abc' }, { phone: '<script>' }, { whatsapp: '12' }, { telegram: 'ab' }, { telegram: 'bad name!' }]) {
+test('noto\'g\'ri telefon, Telegram nomi yoki email rad etiladi', async () => {
+  for (const contact of [{ phone: 'abc' }, { phone: '<script>' }, { whatsapp: '12' }, { telegram: 'ab' }, { telegram: 'bad name!' },
+    { email: 'gmail.com' }, { email: 'a@b' }, { email: '"x"@gmail.com' }, { email: '<a@b.uz>' }, { email: 'a b@gmail.com' }]) {
     const r = await api(base, 'POST', '/api/settings', { token, body: { contact } });
     assert.equal(r.status, 400, JSON.stringify(contact));
   }
   assert.equal((await api(base, 'POST', '/api/settings', { token, body: { contact: 'matn' } })).status, 400);
+});
+
+test('email bo\'sh qoldirilsa tozalanadi', async () => {
+  const save = await api(base, 'POST', '/api/settings', {
+    token, body: { contact: { phone: '+998 90 777 77 77', whatsapp: '+998907777777', telegram: 'aureon_travel', email: '' } }
+  });
+  assert.equal(save.status, 200, save.text);
+  assert.equal((await api(base, 'GET', '/api/settings')).json.contact.email, '');
+  // keyingi testlar uchun qaytarib qo'yamiz
+  await api(base, 'POST', '/api/settings', {
+    token, body: { contact: { phone: '+998 90 777 77 77', whatsapp: '+998907777777', telegram: 'aureon_travel', email: 'info.aureon@gmail.com' } }
+  });
 });
 
 test('aloqa ma\'lumotlarini tokensiz o\'zgartirib bo\'lmaydi', async () => {
@@ -43,6 +56,7 @@ test('aloqa ma\'lumotlarini tokensiz o\'zgartirib bo\'lmaydi', async () => {
 test('zaxirada aloqa ma\'lumotlari bor', async () => {
   const r = await api(base, 'GET', '/api/admin/backup', { token });
   assert.equal(r.json.settings.contact.phone, '+998 90 777 77 77');
+  assert.equal(r.json.settings.contact.email, 'info.aureon@gmail.com');
 });
 
 test('kodda namuna raqam yoki namuna Telegram qolmagan (mijozga yuborilmasin)', () => {

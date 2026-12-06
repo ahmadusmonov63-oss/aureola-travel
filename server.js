@@ -118,7 +118,7 @@ function withoutSecrets(settings) {
 // Parol maydoni bo'sh kelsa, saqlangan parol o'zgarmaydi (admin uni qayta kiritishi shart emas).
 // Server (host) yoki login (user) o'zgarsa va yangi parol berilmasa, eski parol o'chiriladi —
 // aks holda saqlangan parol yangi (begona) serverga yuborilishi mumkin edi.
-// Biznes aloqa ma'lumotlari (telefon, WhatsApp, Telegram): admin paneldan kiritiladi,
+// Biznes aloqa ma'lumotlari (telefon, WhatsApp, Telegram, email): admin paneldan kiritiladi,
 // saytda, xat shablonlarida va emaillarda ko'rsatiladi. Ommaviy ma'lumot — maxfiy emas.
 function normalizeContact(input) {
   const c = (input && typeof input === 'object') ? input : null;
@@ -134,6 +134,12 @@ function normalizeContact(input) {
   let tg = String(c.telegram || '').trim().replace(/^https?:\/\/(t\.me|telegram\.me)\//i, '').replace(/^@/, '');
   if (tg && !/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(tg)) return { error: "Telegram foydalanuvchi nomi noto'g'ri" };
   out.telegram = tg;
+  // Email (masalan Gmail): kichik harflarda saqlanadi
+  const email = String(c.email || '').trim().toLowerCase();
+  if (email && (email.length > 254 || !/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(email))) {
+    return { error: "Email manzili noto'g'ri" };
+  }
+  out.email = email;
   return { contact: out };
 }
 
@@ -896,6 +902,7 @@ async function sendEmailMessage({ to, subject, message, html, smtpConfig }) {
   const fromEmail = emailCfg.fromEmail || emailCfg.user || emailCfg.smtpUser || process.env.SMTP_FROM || user;
   const isEnabled = emailCfg.enabled !== false;
   const contactPhone = (settings.contact && settings.contact.phone) || '';
+  const contactEmail = (settings.contact && settings.contact.email) || '';
 
   const mailtoUrl = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
 
@@ -948,7 +955,7 @@ async function sendEmailMessage({ to, subject, message, html, smtpConfig }) {
           ${message.replace(/\n/g, '<br>')}
         </div>
         <div style="background: #f8fafc; padding: 16px 24px; text-align: center; border-top: 1px solid #e2e8f0; font-size: 12px; color: #64748b;">
-          © 2026 Aureon Travel.${contactPhone ? ` Telefon: ${escapeTgHtml(contactPhone)} |` : ''} <a href="https://aureon-travel.onrender.com" style="color: #d97706;">aureon-travel.onrender.com</a>
+          © 2026 Aureon Travel.${contactPhone ? ` Telefon: ${escapeTgHtml(contactPhone)} |` : ''}${contactEmail ? ` Email: <a href="mailto:${escapeTgHtml(contactEmail)}" style="color: #d97706;">${escapeTgHtml(contactEmail)}</a> |` : ''} <a href="https://aureon-travel.onrender.com" style="color: #d97706;">aureon-travel.onrender.com</a>
         </div>
       </div>
     `;
@@ -1274,7 +1281,7 @@ try {
     res.json({
       exchangeRate: s.exchangeRate || 12800,
       telegramEnabled: !!(s.telegram && s.telegram.enabled && s.telegram.botToken),
-      contact: s.contact || { phone: '', whatsapp: '', telegram: '' }
+      contact: { phone: '', whatsapp: '', telegram: '', email: '', ...(s.contact || {}) }
     });
   });
 
