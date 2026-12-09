@@ -1023,6 +1023,18 @@ function groupPricesSummaryHtml(tour) {
   return `<div class="pt-1.5 mt-1.5 border-t border-amber-200 space-y-1"><div class="text-[10px] font-bold uppercase text-emerald-800">Kishi soniga qarab narx</div>${rows}</div>`;
 }
 
+// Bron qilsa bo'ladigan kunlar (1–4) — tour.durationDays
+function setTourDaysInputs(days) {
+  const allowed = AureonPricing.allowedDaysFor({ durationDays: days });
+  document.querySelectorAll("#edit-tour-days input[type=checkbox]").forEach(cb => {
+    cb.checked = allowed.includes(Number(cb.value));
+  });
+}
+
+function readTourDaysInputs() {
+  return [...document.querySelectorAll("#edit-tour-days input[type=checkbox]:checked")].map(cb => Number(cb.value));
+}
+
 function openEditTourModal(tourId) {
   const tour = allTours.find(t => t.id === tourId);
   if (!tour) return;
@@ -1047,6 +1059,7 @@ function openEditTourModal(tourId) {
   renderGroupPriceInputs(tour.groupPrices);
   document.getElementById("edit-tour-no-hotel").checked = tour.noHotel === true;
   updateNoHotelState();
+  setTourDaysInputs(tour.durationDays);
   document.getElementById("edit-tour-main-image").value = tour.mainImage;
   document.getElementById("edit-tour-gallery").value = (tour.gallery || []).join("\n");
   document.getElementById("edit-tour-activities").value = (getLocalized(tour.activities, "uz") || []).join("\n");
@@ -1068,6 +1081,7 @@ function openNewTourModal() {
   renderGroupPriceInputs({});
   document.getElementById("edit-tour-no-hotel").checked = false;
   updateNoHotelState();
+  setTourDaysInputs([1, 2, 3, 4]);
   document.getElementById("edit-tour-main-image").value = "https://images.unsplash.com/photo-1548013146-72479768bada?auto=format&fit=crop&w=1200&q=80";
   document.getElementById("edit-tour-gallery").value = "";
   document.getElementById("edit-tour-activities").value = "09:00 - Sayohat boshlanishi\n13:00 - Tushlik\n18:00 - Qaytish";
@@ -1118,11 +1132,17 @@ async function handleSaveTourEdit(e) {
   const guidePrice = parseInt(document.getElementById("edit-tour-price-guide").value);
   const groupPrices = readGroupPriceInputs();
   const noHotel = noHotelChecked;
+  const durationDays = readTourDaysInputs();
   const mainImage = document.getElementById("edit-tour-main-image").value.trim();
   const gallery = document.getElementById("edit-tour-gallery").value.trim().split("\n").filter(Boolean);
   const activities = document.getElementById("edit-tour-activities").value.trim().split("\n").filter(Boolean);
 
   let existingIndex = allTours.findIndex(t => t.id === id);
+
+  if (durationDays.length === 0) {
+    alert("Kamida bitta kunni tanlang (masalan, 2 kun).");
+    return;
+  }
 
   if (![basePrice, hotelPrice, hotelExtra, guidePrice].every(n => Number.isFinite(n) && n >= 0)) {
     alert("Narxlar musbat son bo'lishi kerak.");
@@ -1144,6 +1164,7 @@ async function handleSaveTourEdit(e) {
       guidePricePerDay: guidePrice,
       groupPrices,
       noHotel,
+      durationDays,
       mainImage,
       gallery: gallery.length > 0 ? gallery : [mainImage],
       activities: activities.length > 0 ? setUzValue(prev.activities, activities) : prev.activities
@@ -1162,6 +1183,7 @@ async function handleSaveTourEdit(e) {
       guidePricePerDay: guidePrice,
       groupPrices,
       noHotel,
+      durationDays,
       mainImage,
       gallery: gallery.length > 0 ? gallery : [mainImage],
       activities: activities,

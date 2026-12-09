@@ -52,6 +52,15 @@ test('har bir qo\'shimcha kun 1 kunlik asosiy narxning 50% ini qo\'shadi', () =>
   assert.equal(two, one + one * 0.5);
 });
 
+test('turda tanlash mumkin bo\'lgan kunlar (durationDays)', () => {
+  assert.deepEqual(pricing.allowedDaysFor({ durationDays: [2, 3, 4] }), [2, 3, 4]);
+  assert.deepEqual(pricing.allowedDaysFor({ durationDays: [4, 2, 9, 0, 2] }), [2, 4]);
+  assert.deepEqual(pricing.allowedDaysFor({}), [1, 2, 3, 4]);
+  assert.deepEqual(pricing.allowedDaysFor({ durationDays: [] }), [1, 2, 3, 4]);
+  const seed = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'db.json'), 'utf-8')).tours;
+  assert.equal(pricing.allowedDaysFor(seed.find(t => t.id === 'buxoro')).includes(1), false, 'Buxoro 1 kunlik bo\'lmasligi kerak');
+});
+
 test('kishi soniga qarab narx: jadvaldagi narx aynan ishlatiladi', () => {
   const tour = { ...TOUR, groupPrices: { 1: 900000, 2: 1200000, 3: 1500000 } };
   const one = (adults, extra = {}) => pricing.calculate(tour, { durationDays: 1, adults, withHotel: false, withGuide: false, ...extra });

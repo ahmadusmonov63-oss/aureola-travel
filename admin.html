@@ -777,6 +777,15 @@
             <label class="block font-bold text-amber-900 uppercase text-[11px] mb-1">Gid narxi / 1 kun (so'm) *</label>
             <input type="number" id="edit-tour-price-guide" min="0" step="10000" required class="w-full bg-white border border-amber-300 rounded-xl px-3 py-2 font-bold focus:ring-2 focus:ring-amber-500 focus:outline-none text-xs">
           </div>
+          <div style="grid-column: 1 / -1;">
+            <label class="block font-bold text-amber-900 uppercase text-[11px] mb-1">Bron qilsa bo'ladigan kunlar *</label>
+            <div id="edit-tour-days" class="flex flex-wrap gap-2">
+              <label class="flex items-center gap-1.5 bg-white border border-amber-300 rounded-xl px-3 py-1.5 text-xs font-bold text-amber-950 cursor-pointer select-none"><input type="checkbox" value="1" class="w-4 h-4 accent-amber-600"> 1 kun</label>
+              <label class="flex items-center gap-1.5 bg-white border border-amber-300 rounded-xl px-3 py-1.5 text-xs font-bold text-amber-950 cursor-pointer select-none"><input type="checkbox" value="2" class="w-4 h-4 accent-amber-600"> 2 kun</label>
+              <label class="flex items-center gap-1.5 bg-white border border-amber-300 rounded-xl px-3 py-1.5 text-xs font-bold text-amber-950 cursor-pointer select-none"><input type="checkbox" value="3" class="w-4 h-4 accent-amber-600"> 3 kun</label>
+              <label class="flex items-center gap-1.5 bg-white border border-amber-300 rounded-xl px-3 py-1.5 text-xs font-bold text-amber-950 cursor-pointer select-none"><input type="checkbox" value="4" class="w-4 h-4 accent-amber-600"> 4 kun</label>
+            </div>
+          </div>
           <p id="edit-tour-hotel-hint" class="text-[11px] text-amber-900/80 leading-snug" style="grid-column: 1 / -1;"></p>
           <label class="flex items-start gap-2.5 cursor-pointer select-none pt-1" style="grid-column: 1 / -1;">
             <input type="checkbox" id="edit-tour-no-hotel" onchange="updateNoHotelState()" class="mt-0.5 w-4 h-4 accent-amber-600 shrink-0">
@@ -1339,7 +1348,7 @@
 
   <!-- Scripts (v4.0 - Ko'p tilli & Dual Valyuta) -->
   <script src="data.js?v=4.4"></script>
-  <script src="pricing.js?v=5"></script>
-  <script src="admin.js?v=4.5"></script>
+  <script src="pricing.js?v=6"></script>
+  <script src="admin.js?v=4.6"></script>
 </body>
 </html>

@@ -1201,10 +1201,25 @@ function applyTourHotelAvailability(tour) {
   });
 }
 
+// Turda bo'lmaydigan kunlar tugmasini yashiradi (masalan, Buxoro 1 kunlik emas).
+// Tanlangan kun bu turda bo'lmasa, eng yaqin ruxsat etilgan kunga o'tadi va true qaytaradi.
+function applyTourDurationAvailability(tour) {
+  const allowed = AureonPricing.allowedDaysFor(tour);
+  AureonPricing.ALL_DAYS.forEach(d => {
+    document.getElementById(`dur-btn-${d}`)?.classList.toggle("hidden", !allowed.includes(d));
+  });
+  if (allowed.includes(selectedDuration)) return false;
+  const next = allowed.find(d => d >= selectedDuration) ?? allowed[allowed.length - 1];
+  if (next > 1 && hotelOption === "without-hotel" && !tour.noHotel) hotelOption = "with-hotel";
+  selectDuration(next);
+  return true;
+}
+
 // 7. Jonli Narx Hisob-Kitobi va Xulosa Yangilanishi
 function calculateBookingPrice() {
   const tour = activeTours.find(t => t.id === selectedTourId) || activeTours[0];
   if (!tour) return;
+  if (applyTourDurationAvailability(tour)) return; // kun o'zgardi — selectDuration qayta hisoblaydi
   applyTourHotelAvailability(tour);
 
   const dict = UI_STRINGS[currentLang] || UI_STRINGS.uz;

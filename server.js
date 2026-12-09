@@ -655,6 +655,14 @@ function validateTour(tour) {
   }
   // Bu turda mehmonxona yo'q (masalan, Toshkent shahri bo'ylab kunduzgi tur)
   if (tour.noHotel !== undefined) tour.noHotel = tour.noHotel === true;
+  // Tanlash mumkin bo'lgan kunlar: [2, 3, 4] kabi, 1–4 oralig'ida
+  if (tour.durationDays !== undefined) {
+    const dd = tour.durationDays;
+    if (!Array.isArray(dd) || dd.length === 0 || !dd.every(d => Number.isInteger(d) && d >= MIN_DAYS && d <= MAX_DAYS)) {
+      return "Tur kunlari noto'g'ri (1–4 kun)";
+    }
+    tour.durationDays = [...new Set(dd)].sort((a, b) => a - b);
+  }
   return null;
 }
 
@@ -675,6 +683,9 @@ async function priceBooking(data) {
   const children = data.children === undefined ? 0 : toInt(data.children);
 
   if (!(durationDays >= MIN_DAYS && durationDays <= MAX_DAYS)) return { error: "Davomiylik noto'g'ri" };
+  if (!pricing.allowedDaysFor(tour).includes(durationDays)) {
+    return { error: `Bu tur ${durationDays} kunlik bo'lmaydi` };
+  }
   if (!(adults >= 1 && adults <= MAX_ADULTS)) return { error: "Kattalar soni noto'g'ri" };
   if (!(children >= 0 && children <= MAX_CHILDREN)) return { error: "Bolalar soni noto'g'ri" };
 

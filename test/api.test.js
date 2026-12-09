@@ -253,6 +253,29 @@ describe('turlarni boshqarish', () => {
     assert.equal((await api(base, 'POST', '/api/tours', { token, body: back })).status, 200);
   });
 
+  test('Buxoro 1 kunlik bron qilinmaydi, 2 kundan boshlanadi', async () => {
+    const book = (durationDays) => api(base, 'POST', '/api/bookings', {
+      body: sampleBooking({ tourId: 'buxoro', durationDays, adults: 1, hotelOption: 'Otelsiz', guideOption: 'Gidsiz' })
+    });
+    const one = await book(1);
+    assert.equal(one.status, 400);
+    assert.match(one.json.error, /1 kunlik/);
+    assert.equal((await book(2)).status, 201);
+  });
+
+  test('tur kunlari admin orqali saqlanadi va tekshiriladi', async () => {
+    const tours = (await api(base, 'GET', '/api/tours')).json;
+    const zomin = tours.find(t => t.id === 'zomin');
+    for (const bad of [[], [0, 2], [5], ['2'], 'abc']) {
+      const r = await api(base, 'POST', '/api/tours', { token, body: { ...zomin, durationDays: bad } });
+      assert.equal(r.status, 400, JSON.stringify(bad));
+    }
+    const saved = await api(base, 'POST', '/api/tours', { token, body: { ...zomin, durationDays: [4, 2, 2, 3] } });
+    assert.equal(saved.status, 200);
+    assert.deepEqual(saved.json.tour.durationDays, [2, 3, 4]);
+    assert.equal((await api(base, 'POST', '/api/tours', { token, body: zomin })).status, 200);
+  });
+
   test('otel: +1 kishi narxi saqlanadi va buyurtmada ishlatiladi', async () => {
     const tours = (await api(base, 'GET', '/api/tours')).json;
     const zomin = { ...tours.find(t => t.id === 'zomin'), basePricePerPerson: 600000, groupPrices: {}, noHotel: false,

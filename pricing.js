@@ -27,6 +27,15 @@
   }
   const MAX_GROUP_SIZE = 30;
 
+  // Turda tanlash mumkin bo'lgan kunlar (1–4). tour.durationDays — masalan [2, 3, 4]
+  // (Buxoro: 1 kunlik yo'q). Ro'yxat bo'lmasa yoki bo'sh bo'lsa — barcha kunlar.
+  const ALL_DAYS = [1, 2, 3, 4];
+  function allowedDaysFor(tour) {
+    const list = tour && Array.isArray(tour.durationDays) ? tour.durationDays : [];
+    const days = [...new Set(list.map(Number))].filter(d => ALL_DAYS.includes(d)).sort((a, b) => a - b);
+    return days.length ? days : ALL_DAYS.slice();
+  }
+
   // tour.groupPrices: { "1": 900000, "2": 1200000, ... } — admin qo'ygan, shuncha
   // katta kishilik guruh uchun JAMI asosiy narx (1 kun). Bo'sh / 0 qiymatlar tashlanadi.
   function normalizeGroupPrices(groupPrices) {
@@ -112,5 +121,5 @@
     };
   }
 
-  return { calculate, normalizeGroupPrices, dayFactorFor, DEFAULT_PRICES, EXTRA_DAY_RATE, MAX_GROUP_SIZE };
+  return { calculate, normalizeGroupPrices, dayFactorFor, allowedDaysFor, ALL_DAYS, DEFAULT_PRICES, EXTRA_DAY_RATE, MAX_GROUP_SIZE };
 });
