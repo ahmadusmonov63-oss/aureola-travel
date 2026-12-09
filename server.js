@@ -640,6 +640,19 @@ function validateTour(tour) {
     if (!Number.isFinite(n) || n < 0 || n > 1e10) return `Narx noto'g'ri: ${field}`;
     tour[field] = Math.round(n);
   }
+  // Kishi soniga qarab narx: { "1": 900000, "2": 1200000, ... } — ixtiyoriy
+  if (tour.groupPrices !== undefined && tour.groupPrices !== null) {
+    const gp = tour.groupPrices;
+    if (typeof gp !== 'object' || Array.isArray(gp)) return "Kishi soniga qarab narxlar noto'g'ri";
+    for (const key of Object.keys(gp)) {
+      const size = Number(key);
+      const n = Number(gp[key]);
+      if (!Number.isInteger(size) || size < 1 || size > MAX_ADULTS) return `Kishi soni noto'g'ri: ${key}`;
+      if (!Number.isFinite(n) || n < 0 || n > 1e10) return `Narx noto'g'ri: ${key} kishi`;
+    }
+    // Faqat haqiqiy narxlar saqlanadi (bo'sh / 0 qiymatlar tashlanadi)
+    tour.groupPrices = pricing.normalizeGroupPrices(gp);
+  }
   return null;
 }
 

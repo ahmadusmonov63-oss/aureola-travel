@@ -1720,6 +1720,7 @@ function getTourTitle(tourId, lang = getSelectedLanguage()) {
 
 function convertSomToUsd(amountSom) {
   const rate = getExchangeRate();
+  if (!(amountSom > 0)) return 0; // 0 so'm -> $0 (avval $1 ko'rinardi)
   return Math.max(1, Math.round(amountSom / rate));
 }
 

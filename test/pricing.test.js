@@ -49,6 +49,35 @@ test('noma\'lum kun soni uchun koeffitsiyent 1', () => {
   assert.equal(r.dayFactor, 1);
 });
 
+test('kishi soniga qarab narx: jadvaldagi narx aynan ishlatiladi', () => {
+  const tour = { ...TOUR, groupPrices: { 1: 900000, 2: 1200000, 3: 1500000 } };
+  const one = (adults, extra = {}) => pricing.calculate(tour, { durationDays: 1, adults, withHotel: false, withGuide: false, ...extra });
+  assert.equal(one(1).baseTotal, 900000);
+  assert.equal(one(2).baseTotal, 1200000);
+  assert.equal(one(3).baseTotal, 1500000);
+  assert.equal(one(3).groupPriceApplied, true);
+});
+
+test('jadvaldan ko\'p kishi: oxirgi narx + qo\'shimcha kishilar asosiy narxda', () => {
+  const tour = { ...TOUR, groupPrices: { 1: 900000, 2: 1200000 } };
+  const r = pricing.calculate(tour, { durationDays: 1, adults: 4, withHotel: false, withGuide: false });
+  assert.equal(r.baseTotal, 1200000 + 2 * 350000);
+});
+
+test('kishi soniga qarab narx: kunlar koeffitsiyenti va bolalar 50%', () => {
+  const tour = { ...TOUR, groupPrices: { 2: 1000000 } };
+  const r = pricing.calculate(tour, { durationDays: 2, adults: 2, children: 1, withHotel: false, withGuide: false });
+  assert.equal(r.baseTotal, Math.round((1000000 + 0.5 * 350000) * 1.85));
+});
+
+test('bo\'sh / 0 / noto\'g\'ri qiymatlar e\'tiborga olinmaydi (eski formula)', () => {
+  const tour = { ...TOUR, groupPrices: { 1: '', 2: 0, abc: 5, 3: null } };
+  const opts = { durationDays: 1, adults: 2, withHotel: false, withGuide: false };
+  assert.equal(pricing.calculate(tour, opts).baseTotal, 700000);
+  assert.equal(pricing.calculate(tour, opts).groupPriceApplied, false);
+  assert.deepEqual(pricing.normalizeGroupPrices(tour.groupPrices), {});
+});
+
 test('brauzerda ham aynan shu formula ishlaydi (window.AureonPricing)', () => {
   const sandbox = { self: {} };
   vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'pricing.js'), 'utf-8'), sandbox);

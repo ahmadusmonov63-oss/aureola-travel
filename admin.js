@@ -914,6 +914,7 @@ function renderAdminTours() {
               <span class="text-slate-600">Gid xizmati (1 kun):</span>
               <strong class="text-sky-700">${formatCurrency(tour.guidePricePerDay || 200000, 'uz')}</strong>
             </div>
+            ${groupPricesSummaryHtml(tour)}
           </div>
         </div>
       </div>
@@ -928,6 +929,63 @@ function renderAdminTours() {
 
     grid.appendChild(card);
   });
+}
+
+// Kishi soniga qarab narx jadvali (tour.groupPrices) — tahrirlash oynasidagi kataklar
+const GROUP_PRICE_ROWS = 10;
+
+function renderGroupPriceInputs(groupPrices) {
+  const box = document.getElementById("edit-tour-group-prices");
+  if (!box) return;
+  const values = groupPrices && typeof groupPrices === "object" ? groupPrices : {};
+  let html = "";
+  for (let size = 1; size <= GROUP_PRICE_ROWS; size++) {
+    const v = values[size] || values[String(size)] || "";
+    html += `
+      <label class="block">
+        <span class="block text-[10px] font-bold text-emerald-900 mb-0.5">${size} kishi</span>
+        <input type="number" min="0" step="10000" data-group-size="${size}" value="${v}" oninput="updateGroupPricePlaceholders()"
+          class="w-full bg-white border border-emerald-300 rounded-lg px-2 py-1.5 font-bold text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+      </label>`;
+  }
+  box.innerHTML = html;
+  updateGroupPricePlaceholders();
+}
+
+// Bo'sh kataklarda mijoz aslida qancha to'lashini kulrang qilib ko'rsatadi
+function updateGroupPricePlaceholders() {
+  const base = parseInt(document.getElementById("edit-tour-price-base")?.value) || 0;
+  const table = readGroupPriceInputs();
+  document.querySelectorAll("#edit-tour-group-prices input[data-group-size]").forEach(input => {
+    const size = Number(input.dataset.groupSize);
+    const r = AureonPricing.calculate({ basePricePerPerson: base, groupPrices: table }, { durationDays: 1, adults: size, withHotel: false, withGuide: false });
+    input.placeholder = String(r.baseTotal);
+  });
+}
+
+function readGroupPriceInputs() {
+  const table = {};
+  document.querySelectorAll("#edit-tour-group-prices input[data-group-size]").forEach(input => {
+    const n = parseInt(input.value);
+    if (Number.isFinite(n) && n > 0) table[input.dataset.groupSize] = n;
+  });
+  return table;
+}
+
+function clearGroupPriceInputs() {
+  document.querySelectorAll("#edit-tour-group-prices input[data-group-size]").forEach(input => { input.value = ""; });
+  updateGroupPricePlaceholders();
+}
+
+// Tur kartochkasida: kishi soniga qarab qo'yilgan narxlar (bo'lsa)
+function groupPricesSummaryHtml(tour) {
+  const table = AureonPricing.normalizeGroupPrices(tour.groupPrices);
+  const sizes = Object.keys(table).map(Number).sort((a, b) => a - b);
+  if (sizes.length === 0) return "";
+  const rows = sizes.map(size =>
+    `<div class="flex justify-between"><span class="text-slate-600">${size} kishi:</span><strong class="text-emerald-700">${formatCurrency(table[size], 'uz', { currency: 'som' })}</strong></div>`
+  ).join("");
+  return `<div class="pt-1.5 mt-1.5 border-t border-amber-200 space-y-1"><div class="text-[10px] font-bold uppercase text-emerald-800">Kishi soniga qarab narx</div>${rows}</div>`;
 }
 
 function openEditTourModal(tourId) {
@@ -948,6 +1006,7 @@ function openEditTourModal(tourId) {
   document.getElementById("edit-tour-price-base").value = tour.basePricePerPerson;
   document.getElementById("edit-tour-price-hotel").value = tour.hotelPricePerNight;
   document.getElementById("edit-tour-price-guide").value = tour.guidePricePerDay || 200000;
+  renderGroupPriceInputs(tour.groupPrices);
   document.getElementById("edit-tour-main-image").value = tour.mainImage;
   document.getElementById("edit-tour-gallery").value = (tour.gallery || []).join("\n");
   document.getElementById("edit-tour-activities").value = (getLocalized(tour.activities, "uz") || []).join("\n");
@@ -965,6 +1024,7 @@ function openNewTourModal() {
   document.getElementById("edit-tour-price-base").value = 400000;
   document.getElementById("edit-tour-price-hotel").value = 450000;
   document.getElementById("edit-tour-price-guide").value = 200000;
+  renderGroupPriceInputs({});
   document.getElementById("edit-tour-main-image").value = "https://images.unsplash.com/photo-1548013146-72479768bada?auto=format&fit=crop&w=1200&q=80";
   document.getElementById("edit-tour-gallery").value = "";
   document.getElementById("edit-tour-activities").value = "09:00 - Sayohat boshlanishi\n13:00 - Tushlik\n18:00 - Qaytish";
@@ -1009,6 +1069,7 @@ async function handleSaveTourEdit(e) {
   const basePrice = parseInt(document.getElementById("edit-tour-price-base").value);
   const hotelPrice = parseInt(document.getElementById("edit-tour-price-hotel").value);
   const guidePrice = parseInt(document.getElementById("edit-tour-price-guide").value);
+  const groupPrices = readGroupPriceInputs();
   const mainImage = document.getElementById("edit-tour-main-image").value.trim();
   const gallery = document.getElementById("edit-tour-gallery").value.trim().split("\n").filter(Boolean);
   const activities = document.getElementById("edit-tour-activities").value.trim().split("\n").filter(Boolean);
@@ -1032,6 +1093,7 @@ async function handleSaveTourEdit(e) {
       basePricePerPerson: basePrice,
       hotelPricePerNight: hotelPrice,
       guidePricePerDay: guidePrice,
+      groupPrices,
       mainImage,
       gallery: gallery.length > 0 ? gallery : [mainImage],
       activities: activities.length > 0 ? setUzValue(prev.activities, activities) : prev.activities
@@ -1047,6 +1109,7 @@ async function handleSaveTourEdit(e) {
       basePricePerPerson: basePrice,
       hotelPricePerNight: hotelPrice,
       guidePricePerDay: guidePrice,
+      groupPrices,
       mainImage,
       gallery: gallery.length > 0 ? gallery : [mainImage],
       activities: activities,

@@ -225,6 +225,28 @@ describe('turlarni boshqarish', () => {
     assert.equal(r.json.booking.totalPrice, 600000);
   });
 
+  test('kishi soniga qarab narx: admin qo\'ygan narx buyurtmada ishlatiladi', async () => {
+    const tours = (await api(base, 'GET', '/api/tours')).json;
+    const zomin = { ...tours.find(t => t.id === 'zomin'), basePricePerPerson: 600000, groupPrices: { 1: 1000000, 2: 1500000, 3: '' } };
+    assert.equal((await api(base, 'POST', '/api/tours', { token, body: zomin })).status, 200);
+    const saved = (await api(base, 'GET', '/api/tours')).json.find(t => t.id === 'zomin');
+    assert.deepEqual(saved.groupPrices, { 1: 1000000, 2: 1500000 }, "bo'sh katak saqlanmasligi kerak");
+    const price = async (adults) => (await api(base, 'POST', '/api/bookings', {
+      ip: `10.9.0.${adults}`,
+      body: sampleBooking({ tourId: 'zomin', durationDays: 1, adults, hotelOption: 'Otelsiz', guideOption: 'Gidsiz' })
+    })).json.booking.totalPrice;
+    assert.equal(await price(2), 1500000);
+    assert.equal(await price(3), 1500000 + 600000);
+  });
+
+  test('noto\'g\'ri kishi soniga qarab narx rad etiladi', async () => {
+    const tours = (await api(base, 'GET', '/api/tours')).json;
+    const zomin = tours.find(t => t.id === 'zomin');
+    for (const groupPrices of [[1, 2], { 0: 100 }, { 99: 100 }, { 1: -5 }, { 1: 'abc' }]) {
+      assert.equal((await api(base, 'POST', '/api/tours', { token, body: { ...zomin, groupPrices } })).status, 400, JSON.stringify(groupPrices));
+    }
+  });
+
   test('noto\'g\'ri tur ma\'lumotlari rad etiladi', async () => {
     assert.equal((await api(base, 'POST', '/api/tours', { token, body: { id: 'x', basePricePerPerson: -5 } })).status, 400);
     assert.equal((await api(base, 'PUT', '/api/tours', { token, body: [] })).status, 400);

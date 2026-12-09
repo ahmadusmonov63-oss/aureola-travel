@@ -9,6 +9,7 @@
   <style>
     html, body {
       overflow-x: hidden;
+      overflow-x: clip; /* hidden sticky elementlarni (header, narx paneli) buzadi */
       max-width: 100vw;
     }
     /* iOS Safari 16px dan kichik maydonga bosilganda sahifani zoom qiladi.
@@ -762,7 +763,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-amber-50 p-4 rounded-xl border border-amber-200">
           <div>
             <label class="block font-bold text-amber-900 uppercase text-[11px] mb-1">Asosiy narx / 1 kishi (so'm) *</label>
-            <input type="number" id="edit-tour-price-base" min="10000" step="10000" required class="w-full bg-white border border-amber-300 rounded-xl px-3 py-2 font-bold focus:ring-2 focus:ring-amber-500 focus:outline-none text-xs">
+            <input type="number" id="edit-tour-price-base" oninput="updateGroupPricePlaceholders()" min="10000" step="10000" required class="w-full bg-white border border-amber-300 rounded-xl px-3 py-2 font-bold focus:ring-2 focus:ring-amber-500 focus:outline-none text-xs">
           </div>
           <div>
             <label class="block font-bold text-amber-900 uppercase text-[11px] mb-1">Otel narxi / 1 kecha (so'm) *</label>
@@ -772,6 +773,19 @@
             <label class="block font-bold text-amber-900 uppercase text-[11px] mb-1">Gid narxi / 1 kun (so'm) *</label>
             <input type="number" id="edit-tour-price-guide" min="0" step="10000" required class="w-full bg-white border border-amber-300 rounded-xl px-3 py-2 font-bold focus:ring-2 focus:ring-amber-500 focus:outline-none text-xs">
           </div>
+        </div>
+
+        <!-- KISHI SONIGA QARAB NARX (ixtiyoriy) -->
+        <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-200">
+          <div class="flex items-start justify-between gap-3 mb-1">
+            <label class="block font-bold text-emerald-900 uppercase text-[11px]">Kishi soniga qarab narx (guruh uchun jami, 1 kun, so'm)</label>
+            <button type="button" onclick="clearGroupPriceInputs()" class="text-[11px] font-bold text-emerald-800 hover:text-emerald-950 underline shrink-0">Tozalash</button>
+          </div>
+          <p class="text-[11px] text-emerald-800/80 mb-3 leading-snug">
+            Masalan: 1 kishi — 900 000, 2 kishi — 1 200 000. Bo'sh qoldirilgan katakka kulrang narx (kishi soni × asosiy narx) ishlatiladi.
+            Jadvaldan ko'p kishi kelsa — oxirgi narx + har bir qo'shimcha kishi uchun asosiy narx. Bolalar — asosiy narxning 50%.
+          </p>
+          <div id="edit-tour-group-prices" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
         </div>
 
         <div>
@@ -1312,7 +1326,8 @@
   </script>
 
   <!-- Scripts (v4.0 - Ko'p tilli & Dual Valyuta) -->
-  <script src="data.js?v=4.3"></script>
-  <script src="admin.js?v=4.2"></script>
+  <script src="data.js?v=4.4"></script>
+  <script src="pricing.js?v=2"></script>
+  <script src="admin.js?v=4.3"></script>
 </body>
 </html>
