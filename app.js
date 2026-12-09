@@ -266,9 +266,9 @@ function openTourModal(tourId) {
             <div class="text-sm text-slate-600">
               ${dict.modalBase} <strong class="text-slate-900">${formatCurrency(tour.basePricePerPerson, currentLang)}</strong> ${dict.modalPerPerson}
             </div>
-            <div class="text-sm text-slate-600 mt-1">
+            ${tour.noHotel ? "" : `<div class="text-sm text-slate-600 mt-1">
               ${dict.modalHotel} <strong class="text-slate-900">${formatCurrency(tour.hotelPricePerNight, currentLang)}</strong> ${dict.modalPerNight}
-            </div>
+            </div>`}
             <div class="text-sm text-slate-600 mt-1">
               ${dict.modalGuide} <strong class="text-sky-700">${formatCurrency(tour.guidePricePerDay || 200000, currentLang)}</strong> ${dict.modalPerDay}
             </div>

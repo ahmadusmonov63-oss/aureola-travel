@@ -78,6 +78,14 @@ test('bo\'sh / 0 / noto\'g\'ri qiymatlar e\'tiborga olinmaydi (eski formula)', (
   assert.deepEqual(pricing.normalizeGroupPrices(tour.groupPrices), {});
 });
 
+test('otelsiz tur (noHotel): otel tanlansa ham narxga qo\'shilmaydi', () => {
+  const opts = { durationDays: 3, adults: 2, withHotel: true, withGuide: false };
+  const r = pricing.calculate({ ...TOUR, noHotel: true }, opts);
+  assert.equal(r.hotelTotal, 0);
+  assert.equal(r.hotelAvailable, false);
+  assert.equal(r.totalPrice, pricing.calculate(TOUR, { ...opts, withHotel: false }).totalPrice);
+});
+
 test('brauzerda ham aynan shu formula ishlaydi (window.AureonPricing)', () => {
   const sandbox = { self: {} };
   vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'pricing.js'), 'utf-8'), sandbox);

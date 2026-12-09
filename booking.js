@@ -1175,10 +1175,37 @@ function onDateOrOptionChange() {
   updateValidationSummary();
 }
 
+// Otelsiz turda (tour.noHotel) mehmonxona bo'limi va xulosadagi otel qatorlari yashiriladi,
+// keyingi qadamlar raqami bittaga suriladi (5 -> 4, 6 -> 5).
+let hotelForcedOffByTour = false;
+function applyTourHotelAvailability(tour) {
+  const hasHotel = !tour.noHotel;
+  if (!hasHotel && hotelOption !== "without-hotel") {
+    hotelOption = "without-hotel";
+    hotelForcedOffByTour = true;
+  } else if (hasHotel && hotelForcedOffByTour) {
+    // Otelsiz turdan boshqa turga o'tilganda standart tanlovni qaytaramiz
+    hotelForcedOffByTour = false;
+    if (selectedDuration > 1) hotelOption = "with-hotel";
+    updateHotelRadioSelection();
+  }
+  ["step-hotel-section", "summary-hotel-row", "breakdown-hotel-row"].forEach(id => {
+    document.getElementById(id)?.classList.toggle("hidden", !hasHotel);
+  });
+  const shift = hasHotel ? 0 : 1;
+  [["step-guide-num", "step-guide-title", 5], ["step-guest-num", "step-guest-title", 6]].forEach(([numId, titleId, n]) => {
+    const num = document.getElementById(numId);
+    const title = document.getElementById(titleId);
+    if (num) num.textContent = String(n - shift);
+    if (title) title.textContent = title.textContent.replace(/^\s*\d+\./, `${n - shift}.`);
+  });
+}
+
 // 7. Jonli Narx Hisob-Kitobi va Xulosa Yangilanishi
 function calculateBookingPrice() {
   const tour = activeTours.find(t => t.id === selectedTourId) || activeTours[0];
   if (!tour) return;
+  applyTourHotelAvailability(tour);
 
   const dict = UI_STRINGS[currentLang] || UI_STRINGS.uz;
   // Narx formulasi pricing.js da (server ham aynan shu faylni ishlatadi)

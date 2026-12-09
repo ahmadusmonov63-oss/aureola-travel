@@ -908,7 +908,7 @@ function renderAdminTours() {
             </div>
             <div class="flex justify-between">
               <span class="text-slate-600">Otel narxi (1 kecha):</span>
-              <strong class="text-slate-800">${formatCurrency(tour.hotelPricePerNight, 'uz')}</strong>
+              <strong class="text-slate-800">${tour.noHotel ? "Bu turda otel yo'q" : formatCurrency(tour.hotelPricePerNight, 'uz')}</strong>
             </div>
             <div class="flex justify-between">
               <span class="text-slate-600">Gid xizmati (1 kun):</span>
@@ -972,6 +972,16 @@ function readGroupPriceInputs() {
   return table;
 }
 
+// "Bu turda mehmonxona yo'q" belgilansa, otel narxi maydoni o'chiriladi
+function updateNoHotelState() {
+  const noHotel = document.getElementById("edit-tour-no-hotel")?.checked;
+  const hotelInput = document.getElementById("edit-tour-price-hotel");
+  if (!hotelInput) return;
+  hotelInput.disabled = !!noHotel;
+  hotelInput.required = !noHotel;
+  hotelInput.style.opacity = noHotel ? "0.4" : "";
+}
+
 function clearGroupPriceInputs() {
   document.querySelectorAll("#edit-tour-group-prices input[data-group-size]").forEach(input => { input.value = ""; });
   updateGroupPricePlaceholders();
@@ -1007,6 +1017,8 @@ function openEditTourModal(tourId) {
   document.getElementById("edit-tour-price-hotel").value = tour.hotelPricePerNight;
   document.getElementById("edit-tour-price-guide").value = tour.guidePricePerDay || 200000;
   renderGroupPriceInputs(tour.groupPrices);
+  document.getElementById("edit-tour-no-hotel").checked = tour.noHotel === true;
+  updateNoHotelState();
   document.getElementById("edit-tour-main-image").value = tour.mainImage;
   document.getElementById("edit-tour-gallery").value = (tour.gallery || []).join("\n");
   document.getElementById("edit-tour-activities").value = (getLocalized(tour.activities, "uz") || []).join("\n");
@@ -1025,6 +1037,8 @@ function openNewTourModal() {
   document.getElementById("edit-tour-price-hotel").value = 450000;
   document.getElementById("edit-tour-price-guide").value = 200000;
   renderGroupPriceInputs({});
+  document.getElementById("edit-tour-no-hotel").checked = false;
+  updateNoHotelState();
   document.getElementById("edit-tour-main-image").value = "https://images.unsplash.com/photo-1548013146-72479768bada?auto=format&fit=crop&w=1200&q=80";
   document.getElementById("edit-tour-gallery").value = "";
   document.getElementById("edit-tour-activities").value = "09:00 - Sayohat boshlanishi\n13:00 - Tushlik\n18:00 - Qaytish";
@@ -1067,9 +1081,12 @@ async function handleSaveTourEdit(e) {
   const location = document.getElementById("edit-tour-location").value.trim();
   const badge = document.getElementById("edit-tour-badge").value.trim();
   const basePrice = parseInt(document.getElementById("edit-tour-price-base").value);
-  const hotelPrice = parseInt(document.getElementById("edit-tour-price-hotel").value);
+  const noHotelChecked = document.getElementById("edit-tour-no-hotel").checked;
+  // Otelsiz turda otel narxi maydoni bo'sh bo'lishi mumkin
+  const hotelPrice = parseInt(document.getElementById("edit-tour-price-hotel").value) || (noHotelChecked ? 0 : NaN);
   const guidePrice = parseInt(document.getElementById("edit-tour-price-guide").value);
   const groupPrices = readGroupPriceInputs();
+  const noHotel = noHotelChecked;
   const mainImage = document.getElementById("edit-tour-main-image").value.trim();
   const gallery = document.getElementById("edit-tour-gallery").value.trim().split("\n").filter(Boolean);
   const activities = document.getElementById("edit-tour-activities").value.trim().split("\n").filter(Boolean);
@@ -1094,6 +1111,7 @@ async function handleSaveTourEdit(e) {
       hotelPricePerNight: hotelPrice,
       guidePricePerDay: guidePrice,
       groupPrices,
+      noHotel,
       mainImage,
       gallery: gallery.length > 0 ? gallery : [mainImage],
       activities: activities.length > 0 ? setUzValue(prev.activities, activities) : prev.activities
@@ -1110,6 +1128,7 @@ async function handleSaveTourEdit(e) {
       hotelPricePerNight: hotelPrice,
       guidePricePerDay: guidePrice,
       groupPrices,
+      noHotel,
       mainImage,
       gallery: gallery.length > 0 ? gallery : [mainImage],
       activities: activities,

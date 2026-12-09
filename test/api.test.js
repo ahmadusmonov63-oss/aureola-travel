@@ -119,7 +119,8 @@ describe('buyurtmalar', () => {
   test('narx serverda hisoblanadi: mijoz yuborgan narx e\'tiborga olinmaydi', async () => {
     const r = await api(base, 'POST', '/api/bookings', { body: sampleBooking({ totalPrice: 1 }) });
     assert.equal(r.status, 201);
-    assert.equal(r.json.booking.totalPrice, 2145000);
+    // Toshkent turi otelsiz (noHotel): 2 x 350 000 x 1.85 + gid 2 x 200 000
+    assert.equal(r.json.booking.totalPrice, 1695000);
     assert.equal(r.json.booking.nights, 1);
   });
 
@@ -237,6 +238,19 @@ describe('turlarni boshqarish', () => {
     })).json.booking.totalPrice;
     assert.equal(await price(2), 1500000);
     assert.equal(await price(3), 1500000 + 600000);
+  });
+
+  test('otelsiz tur: "Otel bilan" yuborilsa ham buyurtma otelsiz va otel narxisiz', async () => {
+    const tours = (await api(base, 'GET', '/api/tours')).json;
+    const zomin = { ...tours.find(t => t.id === 'zomin'), basePricePerPerson: 600000, groupPrices: {}, noHotel: true };
+    assert.equal((await api(base, 'POST', '/api/tours', { token, body: zomin })).status, 200);
+    const r = await api(base, 'POST', '/api/bookings', {
+      body: sampleBooking({ tourId: 'zomin', durationDays: 2, adults: 1, hotelOption: 'Otel bilan', guideOption: 'Gidsiz' })
+    });
+    assert.equal(r.json.booking.hotelOption, 'Otelsiz');
+    assert.equal(r.json.booking.totalPrice, Math.round(600000 * 1.85));
+    const back = { ...zomin, noHotel: false };
+    assert.equal((await api(base, 'POST', '/api/tours', { token, body: back })).status, 200);
   });
 
   test('noto\'g\'ri kishi soniga qarab narx rad etiladi', async () => {

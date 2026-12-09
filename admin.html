@@ -34,7 +34,7 @@
     }
   </style>
   <!-- Tailwind CSS (oldindan yig'ilgan: npm run build:css) -->
-  <link rel="stylesheet" href="styles.css?v=633fd30a">
+  <link rel="stylesheet" href="styles.css?v=71d23154">
 </head>
 <body class="bg-slate-100 text-slate-800 antialiased font-sans min-h-screen flex flex-col">
 
@@ -773,6 +773,13 @@
             <label class="block font-bold text-amber-900 uppercase text-[11px] mb-1">Gid narxi / 1 kun (so'm) *</label>
             <input type="number" id="edit-tour-price-guide" min="0" step="10000" required class="w-full bg-white border border-amber-300 rounded-xl px-3 py-2 font-bold focus:ring-2 focus:ring-amber-500 focus:outline-none text-xs">
           </div>
+          <label class="flex items-start gap-2.5 cursor-pointer select-none pt-1" style="grid-column: 1 / -1;">
+            <input type="checkbox" id="edit-tour-no-hotel" onchange="updateNoHotelState()" class="mt-0.5 w-4 h-4 accent-amber-600 shrink-0">
+            <span class="text-xs text-amber-950">
+              <strong>Bu turda mehmonxona yo'q</strong>
+              <span class="block text-[11px] text-amber-900/70">Masalan, shahar bo'ylab kunduzgi tur. Bron sahifasida mehmonxona bo'limi umuman ko'rinmaydi.</span>
+            </span>
+          </label>
         </div>
 
         <!-- KISHI SONIGA QARAB NARX (ixtiyoriy) -->
@@ -1327,7 +1334,7 @@
 
   <!-- Scripts (v4.0 - Ko'p tilli & Dual Valyuta) -->
   <script src="data.js?v=4.4"></script>
-  <script src="pricing.js?v=2"></script>
-  <script src="admin.js?v=4.3"></script>
+  <script src="pricing.js?v=3"></script>
+  <script src="admin.js?v=4.4"></script>
 </body>
 </html>

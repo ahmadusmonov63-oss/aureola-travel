@@ -63,7 +63,7 @@
     }
   </style>
   <!-- Tailwind CSS (oldindan yig'ilgan: npm run build:css) -->
-  <link rel="stylesheet" href="styles.css?v=633fd30a">
+  <link rel="stylesheet" href="styles.css?v=71d23154">
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased font-sans smooth-scroll min-h-screen flex flex-col selection:bg-amber-500 selection:text-slate-950 pb-24 lg:pb-0">
 
@@ -463,8 +463,8 @@
           </div>
         </div>
 
-        <!-- 4. MEHMONXONA (TUNASH) VARIANTI -->
-        <div class="bg-white rounded-2xl p-5 sm:p-7 shadow-sm border border-slate-200">
+        <!-- 4. MEHMONXONA (TUNASH) VARIANTI — otelsiz turlarda (tour.noHotel) yashiriladi -->
+        <div id="step-hotel-section" class="bg-white rounded-2xl p-5 sm:p-7 shadow-sm border border-slate-200">
           <div class="flex items-center justify-between mb-4">
             <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2.5">
               <span class="w-7 h-7 rounded-xl bg-amber-500 text-slate-950 font-black text-sm flex items-center justify-center shadow-sm">4</span>
@@ -515,8 +515,8 @@
         <div class="bg-white rounded-2xl p-5 sm:p-7 shadow-sm border border-slate-200">
           <div class="flex items-center justify-between mb-4">
             <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2.5">
-              <span class="w-7 h-7 rounded-xl bg-amber-500 text-slate-950 font-black text-sm flex items-center justify-center shadow-sm">5</span>
-              <span data-i18n="stepGuide">5. Gid Xizmati (Tanlov Asosida)</span>
+              <span class="w-7 h-7 rounded-xl bg-amber-500 text-slate-950 font-black text-sm flex items-center justify-center shadow-sm" id="step-guide-num">5</span>
+              <span data-i18n="stepGuide" id="step-guide-title">5. Gid Xizmati (Tanlov Asosida)</span>
             </h2>
             <span class="text-xs text-slate-400 font-medium" data-i18n="guideHint">Avtomatik emas, tanlovingizga ko'ra</span>
           </div>
@@ -579,8 +579,8 @@
         <div class="bg-white rounded-2xl p-5 sm:p-7 shadow-sm border border-slate-200">
           <div class="flex items-center justify-between mb-5">
             <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2.5">
-              <span class="w-7 h-7 rounded-xl bg-amber-500 text-slate-950 font-black text-sm flex items-center justify-center shadow-sm">6</span>
-              <span data-i18n="stepGuest">6. Mehmon Ma'lumotlari</span>
+              <span class="w-7 h-7 rounded-xl bg-amber-500 text-slate-950 font-black text-sm flex items-center justify-center shadow-sm" id="step-guest-num">6</span>
+              <span data-i18n="stepGuest" id="step-guest-title">6. Mehmon Ma'lumotlari</span>
             </h2>
             <span class="text-[11px] font-bold text-rose-600 bg-rose-50 border border-rose-200 px-2.5 py-0.5 rounded-full flex items-center gap-1">
               <i class="fa-solid fa-asterisk text-[9px]"></i> <span data-i18n="allFieldsRequired">Barcha maydonlar majburiy</span>
@@ -792,7 +792,7 @@
               <span class="text-slate-400"><i class="fa-solid fa-users text-amber-400 w-4"></i> <span data-i18n="sumTravelers">Sayohatchilar:</span></span>
               <span id="summary-guests" class="font-semibold text-white">2 katta</span>
             </div>
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between" id="summary-hotel-row">
               <span class="text-slate-400"><i class="fa-solid fa-hotel text-amber-400 w-4"></i> <span data-i18n="sumHotel">Otel:</span></span>
               <span id="summary-hotel" class="font-semibold text-amber-300">Otel bilan (1 kecha)</span>
             </div>
@@ -808,7 +808,7 @@
               <span data-i18n="breakdownBase">Asosiy paket:</span>
               <span id="breakdown-base-price" class="text-white font-medium">0 so'm</span>
             </div>
-            <div class="flex justify-between text-slate-400">
+            <div class="flex justify-between text-slate-400" id="breakdown-hotel-row">
               <span data-i18n="breakdownHotel">Mehmonxona:</span>
               <span id="breakdown-hotel-price" class="text-white font-medium">0 so'm</span>
             </div>
@@ -964,7 +964,7 @@
 
   <!-- Scripts -->
   <script src="data.js?v=4.4"></script>
-  <script src="pricing.js?v=2"></script>
-  <script src="booking.js?v=4.3"></script>
+  <script src="pricing.js?v=3"></script>
+  <script src="booking.js?v=4.4"></script>
 </body>
 </html>

@@ -53,7 +53,7 @@
   }
 
   /**
-   * @param {object} tour  basePricePerPerson, hotelPricePerNight, guidePricePerDay, groupPrices (ixtiyoriy)
+   * @param {object} tour  basePricePerPerson, hotelPricePerNight, guidePricePerDay, groupPrices, noHotel (ixtiyoriy)
    * @param {object} opts  { durationDays, adults, children, withHotel, withGuide }
    */
   function calculate(tour, opts) {
@@ -70,10 +70,12 @@
     const personBase = adultsBase.amount + (children * basePricePerPerson * 0.5);
     const baseTotal = Math.round(personBase * dayFactor);
 
-    // 2. Mehmonxona: kechalar soni x xonalar (2 kishiga 1 xona)
+    // 2. Mehmonxona: kechalar soni x xonalar (2 kishiga 1 xona).
+    //    tour.noHotel = true bo'lsa (masalan, shahar bo'ylab kunduzgi tur) otel umuman yo'q.
     const hotelPricePerNight = tour.hotelPricePerNight || DEFAULT_PRICES.hotelPricePerNight;
     const roomsCount = Math.ceil((adults + children) / 2);
-    const hotelTotal = (opts.withHotel && nights > 0) ? (hotelPricePerNight * nights * roomsCount) : 0;
+    const hotelAvailable = !tour.noHotel;
+    const hotelTotal = (hotelAvailable && opts.withHotel && nights > 0) ? (hotelPricePerNight * nights * roomsCount) : 0;
 
     // 3. Gid xizmati: kunlar soni bo'yicha
     const guidePricePerDay = tour.guidePricePerDay || DEFAULT_PRICES.guidePricePerDay;
@@ -85,6 +87,7 @@
       roomsCount,
       basePricePerPerson,
       groupPriceApplied: adultsBase.fromTable,
+      hotelAvailable,
       hotelPricePerNight,
       guidePricePerDay,
       baseTotal,

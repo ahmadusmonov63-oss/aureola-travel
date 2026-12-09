@@ -46,7 +46,8 @@ test('boshlang\'ich turlar bazaga to\'g\'ri tartibda ko\'chirilgan', async () =>
 
 test('buyurtma bazaga yoziladi, holati o\'zgaradi va o\'chiriladi', async () => {
   const created = (await api(base, 'POST', '/api/bookings', { body: sampleBooking({ totalPrice: 1 }) })).json.booking;
-  assert.equal(created.totalPrice, 2145000);
+  // Toshkent turi otelsiz (noHotel): 2 x 350 000 x 1.85 + gid 2 x 200 000
+  assert.equal(created.totalPrice, 1695000);
   assert.equal(memDb.public.many(`SELECT id FROM bookings WHERE id = '${created.id}'`).length, 1);
 
   const upd = await api(base, 'PATCH', `/api/bookings/${created.id}/status`, { token, body: { status: 'Tasdiqlandi' } });

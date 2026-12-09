@@ -623,6 +623,7 @@ const DEFAULT_TOURS = [
     basePricePerPerson: 350000,
     hotelPricePerNight: 450000,
     guidePricePerDay: 200000,
+    noHotel: true,
     mainImage: "https://upload.wikimedia.org/wikipedia/commons/e/e1/Khazrat_Imam_panorama.jpg",
     gallery: [
       "https://upload.wikimedia.org/wikipedia/commons/e/e1/Khazrat_Imam_panorama.jpg",

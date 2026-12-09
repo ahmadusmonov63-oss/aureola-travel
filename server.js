@@ -653,6 +653,8 @@ function validateTour(tour) {
     // Faqat haqiqiy narxlar saqlanadi (bo'sh / 0 qiymatlar tashlanadi)
     tour.groupPrices = pricing.normalizeGroupPrices(gp);
   }
+  // Bu turda mehmonxona yo'q (masalan, Toshkent shahri bo'ylab kunduzgi tur)
+  if (tour.noHotel !== undefined) tour.noHotel = tour.noHotel === true;
   return null;
 }
 
@@ -676,7 +678,7 @@ async function priceBooking(data) {
   if (!(adults >= 1 && adults <= MAX_ADULTS)) return { error: "Kattalar soni noto'g'ri" };
   if (!(children >= 0 && children <= MAX_CHILDREN)) return { error: "Bolalar soni noto'g'ri" };
 
-  const withHotel = data.hotelOption === "Otel bilan";
+  const withHotel = !tour.noHotel && data.hotelOption === "Otel bilan";
   const withGuide = data.guideOption === "Gid bilan";
   // Brauzer (booking.js) ham aynan shu pricing.js formulasini ishlatadi
   const { nights, totalPrice } = pricing.calculate(tour, { durationDays, adults, children, withHotel, withGuide });
@@ -1203,6 +1205,8 @@ try {
       adults: priced.adults,
       children: priced.children,
       totalPrice: priced.totalPrice,
+      // Otelsiz turda mijoz "Otel bilan" yuborsa ham, buyurtmada otelsiz yoziladi
+      ...(priced.tour.noHotel ? { hotelOption: "Otelsiz" } : {}),
       id: bookingId,
       status: "Yangi",
       createdAt: new Date().toISOString()
