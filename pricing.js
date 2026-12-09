@@ -18,8 +18,13 @@
     guidePricePerDay: 200000
   };
 
-  // Kunlar koeffitsiyenti: ko'p kunlik turda har kun biroz arzonroq
-  const DAY_FACTORS = { 2: 1.85, 3: 2.65, 4: 3.4 };
+  // Ko'p kunlik tur: 1 kunlik asosiy narx + har bir qo'shimcha kun uchun uning 50%.
+  // 1 kun = 1, 2 kun = 1.5, 3 kun = 2, 4 kun = 2.5 (1 kunlik narxga nisbatan).
+  const EXTRA_DAY_RATE = 0.5;
+  function dayFactorFor(durationDays) {
+    const days = Math.max(1, Math.floor(Number(durationDays) || 1));
+    return 1 + (days - 1) * EXTRA_DAY_RATE;
+  }
   const MAX_GROUP_SIZE = 30;
 
   // tour.groupPrices: { "1": 900000, "2": 1200000, ... } — admin qo'ygan, shuncha
@@ -62,9 +67,9 @@
     const children = opts.children || 0;
     const nights = Math.max(0, durationDays - 1);
 
-    // 1. Asosiy tur narxi: kattalar — kishi soniga qarab narx jadvali (bo'lsa),
-    //    bolalar 50%, kunlar koeffitsiyenti bilan
-    const dayFactor = DAY_FACTORS[durationDays] || 1;
+    // 1. Asosiy tur narxi (1 kun): kattalar — kishi soniga qarab narx jadvali (bo'lsa), bolalar 50%;
+    //    so'ng har bir qo'shimcha kun uchun shu summaning 50% qo'shiladi
+    const dayFactor = dayFactorFor(durationDays);
     const basePricePerPerson = tour.basePricePerPerson || DEFAULT_PRICES.basePricePerPerson;
     const adultsBase = adultsBasePrice(normalizeGroupPrices(tour.groupPrices), adults, basePricePerPerson);
     const personBase = adultsBase.amount + (children * basePricePerPerson * 0.5);
@@ -107,5 +112,5 @@
     };
   }
 
-  return { calculate, normalizeGroupPrices, DEFAULT_PRICES, DAY_FACTORS, MAX_GROUP_SIZE };
+  return { calculate, normalizeGroupPrices, dayFactorFor, DEFAULT_PRICES, EXTRA_DAY_RATE, MAX_GROUP_SIZE };
 });

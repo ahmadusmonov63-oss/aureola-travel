@@ -12,11 +12,11 @@ const TOUR = { basePricePerPerson: 350000, hotelPricePerNight: 450000, guidePric
 
 test('2 kun, 2 katta, otel va gid bilan', () => {
   const r = pricing.calculate(TOUR, { durationDays: 2, adults: 2, children: 0, withHotel: true, withGuide: true });
-  // asosiy: 2 x 350 000 x 1.85 = 1 295 000; otel: 450 000 x 1 kecha x 1 xona; gid: 200 000 x 2 kun
-  assert.equal(r.baseTotal, 1295000);
+  // asosiy: 1 kun 2 x 350 000 = 700 000, +1 kun 50% = 1 050 000; otel: 450 000 x 1 kecha x 1 xona; gid: 200 000 x 2 kun
+  assert.equal(r.baseTotal, 1050000);
   assert.equal(r.hotelTotal, 450000);
   assert.equal(r.guideTotal, 400000);
-  assert.equal(r.totalPrice, 2145000);
+  assert.equal(r.totalPrice, 1900000);
   assert.equal(r.nights, 1);
 });
 
@@ -27,15 +27,15 @@ test('1 kunlik turda otel narxi qo\'shilmaydi (kecha yo\'q)', () => {
   assert.equal(r.totalPrice, 350000 + 200000);
 });
 
-test('bolalar 50% narxda, 3 kunlik koeffitsiyent 2.65', () => {
+test('bolalar 50% narxda, 3 kun = 1 kunlik narx x 2 (har qo\'shimcha kun +50%)', () => {
   const r = pricing.calculate(TOUR, { durationDays: 3, adults: 2, children: 1, withHotel: false, withGuide: false });
-  assert.equal(r.totalPrice, Math.round((2 * 350000 + 0.5 * 350000) * 2.65));
+  assert.equal(r.totalPrice, Math.round((2 * 350000 + 0.5 * 350000) * 2));
 });
 
-test('xonalar soni yuqoriga yaxlitlanadi (3 kishi = 2 xona), 4 kun = 3.4', () => {
+test('xonalar soni yuqoriga yaxlitlanadi (3 kishi = 2 xona), 4 kun = x2.5', () => {
   const r = pricing.calculate(TOUR, { durationDays: 4, adults: 3, children: 0, withHotel: true, withGuide: false });
   assert.equal(r.roomsCount, 2);
-  assert.equal(r.baseTotal, Math.round(3 * 350000 * 3.4));
+  assert.equal(r.baseTotal, Math.round(3 * 350000 * 2.5));
   assert.equal(r.hotelTotal, 450000 * 3 * 2);
 });
 
@@ -44,9 +44,12 @@ test('turda narx bo\'lmasa standart narxlar ishlatiladi', () => {
   assert.deepEqual(pricing.calculate({}, opts), pricing.calculate(TOUR, opts));
 });
 
-test('noma\'lum kun soni uchun koeffitsiyent 1', () => {
-  const r = pricing.calculate(TOUR, { durationDays: 5, adults: 1, withHotel: false, withGuide: false });
-  assert.equal(r.dayFactor, 1);
+test('har bir qo\'shimcha kun 1 kunlik asosiy narxning 50% ini qo\'shadi', () => {
+  assert.deepEqual([1, 2, 3, 4, 5].map(pricing.dayFactorFor), [1, 1.5, 2, 2.5, 3]);
+  const one = pricing.calculate(TOUR, { durationDays: 1, adults: 2, withHotel: false, withGuide: false }).baseTotal;
+  const two = pricing.calculate(TOUR, { durationDays: 2, adults: 2, withHotel: false, withGuide: false }).baseTotal;
+  assert.equal(one, 700000);
+  assert.equal(two, one + one * 0.5);
 });
 
 test('kishi soniga qarab narx: jadvaldagi narx aynan ishlatiladi', () => {
@@ -67,7 +70,7 @@ test('jadvaldan ko\'p kishi: oxirgi narx + qo\'shimcha kishilar asosiy narxda', 
 test('kishi soniga qarab narx: kunlar koeffitsiyenti va bolalar 50%', () => {
   const tour = { ...TOUR, groupPrices: { 2: 1000000 } };
   const r = pricing.calculate(tour, { durationDays: 2, adults: 2, children: 1, withHotel: false, withGuide: false });
-  assert.equal(r.baseTotal, Math.round((1000000 + 0.5 * 350000) * 1.85));
+  assert.equal(r.baseTotal, Math.round((1000000 + 0.5 * 350000) * 1.5));
 });
 
 test('bo\'sh / 0 / noto\'g\'ri qiymatlar e\'tiborga olinmaydi (eski formula)', () => {
