@@ -907,9 +907,13 @@ function renderAdminTours() {
               <strong class="text-amber-700">${formatCurrency(tour.basePricePerPerson, 'uz')}</strong>
             </div>
             <div class="flex justify-between">
-              <span class="text-slate-600">Otel narxi (1 kecha):</span>
+              <span class="text-slate-600">Otel narxi (1 kecha, 1 kishi):</span>
               <strong class="text-slate-800">${tour.noHotel ? "Bu turda otel yo'q" : formatCurrency(tour.hotelPricePerNight, 'uz')}</strong>
             </div>
+            ${!tour.noHotel && tour.hotelExtraPerPerson !== undefined && tour.hotelExtraPerPerson !== null ? `<div class="flex justify-between">
+              <span class="text-slate-600">Otel: +1 kishi (1 kecha):</span>
+              <strong class="text-slate-800">+${formatCurrency(tour.hotelExtraPerPerson, 'uz', { currency: 'som' })}</strong>
+            </div>` : ""}
             <div class="flex justify-between">
               <span class="text-slate-600">Gid xizmati (1 kun):</span>
               <strong class="text-sky-700">${formatCurrency(tour.guidePricePerDay || 200000, 'uz')}</strong>
@@ -972,14 +976,35 @@ function readGroupPriceInputs() {
   return table;
 }
 
-// "Bu turda mehmonxona yo'q" belgilansa, otel narxi maydoni o'chiriladi
+// Yangi turlar va hali qo'shimcha kishi narxi qo'yilmagan turlar uchun boshlang'ich qiymat
+const DEFAULT_HOTEL_EXTRA_PER_PERSON = 300000;
+
+// "Bu turda mehmonxona yo'q" belgilansa, otel narxi maydonlari o'chiriladi
 function updateNoHotelState() {
   const noHotel = document.getElementById("edit-tour-no-hotel")?.checked;
-  const hotelInput = document.getElementById("edit-tour-price-hotel");
-  if (!hotelInput) return;
-  hotelInput.disabled = !!noHotel;
-  hotelInput.required = !noHotel;
-  hotelInput.style.opacity = noHotel ? "0.4" : "";
+  ["edit-tour-price-hotel", "edit-tour-price-hotel-extra"].forEach(id => {
+    const input = document.getElementById(id);
+    if (!input) return;
+    input.disabled = !!noHotel;
+    input.required = !noHotel;
+    input.style.opacity = noHotel ? "0.4" : "";
+  });
+  updateHotelPriceHint();
+}
+
+// Otel narxi misoli: 1, 2, 3, 4 kishi uchun 1 kechalik narx
+function updateHotelPriceHint() {
+  const hint = document.getElementById("edit-tour-hotel-hint");
+  if (!hint) return;
+  if (document.getElementById("edit-tour-no-hotel")?.checked) {
+    hint.textContent = "";
+    return;
+  }
+  const one = parseInt(document.getElementById("edit-tour-price-hotel")?.value) || 0;
+  const extra = parseInt(document.getElementById("edit-tour-price-hotel-extra")?.value) || 0;
+  const fmt = n => new Intl.NumberFormat("uz-UZ").format(n);
+  hint.textContent = "Otel, 1 kecha: " + [1, 2, 3, 4].map(n => `${n} kishi — ${fmt(one + (n - 1) * extra)}`).join(", ") +
+    " so'm. Bolalar ham kishi hisoblanadi.";
 }
 
 function clearGroupPriceInputs() {
@@ -1015,6 +1040,9 @@ function openEditTourModal(tourId) {
   document.getElementById("edit-tour-badge").value = badgeText || "";
   document.getElementById("edit-tour-price-base").value = tour.basePricePerPerson;
   document.getElementById("edit-tour-price-hotel").value = tour.hotelPricePerNight;
+  document.getElementById("edit-tour-price-hotel-extra").value =
+    Number.isFinite(Number(tour.hotelExtraPerPerson)) && tour.hotelExtraPerPerson !== null && tour.hotelExtraPerPerson !== undefined
+      ? tour.hotelExtraPerPerson : DEFAULT_HOTEL_EXTRA_PER_PERSON;
   document.getElementById("edit-tour-price-guide").value = tour.guidePricePerDay || 200000;
   renderGroupPriceInputs(tour.groupPrices);
   document.getElementById("edit-tour-no-hotel").checked = tour.noHotel === true;
@@ -1035,6 +1063,7 @@ function openNewTourModal() {
   document.getElementById("edit-tour-badge").value = "Yangi";
   document.getElementById("edit-tour-price-base").value = 400000;
   document.getElementById("edit-tour-price-hotel").value = 450000;
+  document.getElementById("edit-tour-price-hotel-extra").value = DEFAULT_HOTEL_EXTRA_PER_PERSON;
   document.getElementById("edit-tour-price-guide").value = 200000;
   renderGroupPriceInputs({});
   document.getElementById("edit-tour-no-hotel").checked = false;
@@ -1084,6 +1113,8 @@ async function handleSaveTourEdit(e) {
   const noHotelChecked = document.getElementById("edit-tour-no-hotel").checked;
   // Otelsiz turda otel narxi maydoni bo'sh bo'lishi mumkin
   const hotelPrice = parseInt(document.getElementById("edit-tour-price-hotel").value) || (noHotelChecked ? 0 : NaN);
+  const hotelExtraRaw = parseInt(document.getElementById("edit-tour-price-hotel-extra").value);
+  const hotelExtra = Number.isFinite(hotelExtraRaw) ? hotelExtraRaw : (noHotelChecked ? 0 : NaN);
   const guidePrice = parseInt(document.getElementById("edit-tour-price-guide").value);
   const groupPrices = readGroupPriceInputs();
   const noHotel = noHotelChecked;
@@ -1093,7 +1124,7 @@ async function handleSaveTourEdit(e) {
 
   let existingIndex = allTours.findIndex(t => t.id === id);
 
-  if (![basePrice, hotelPrice, guidePrice].every(n => Number.isFinite(n) && n >= 0)) {
+  if (![basePrice, hotelPrice, hotelExtra, guidePrice].every(n => Number.isFinite(n) && n >= 0)) {
     alert("Narxlar musbat son bo'lishi kerak.");
     return;
   }
@@ -1109,6 +1140,7 @@ async function handleSaveTourEdit(e) {
       badge: setUzValue(prev.badge, badge),
       basePricePerPerson: basePrice,
       hotelPricePerNight: hotelPrice,
+      hotelExtraPerPerson: hotelExtra,
       guidePricePerDay: guidePrice,
       groupPrices,
       noHotel,
@@ -1126,6 +1158,7 @@ async function handleSaveTourEdit(e) {
       badgeColor: "bg-blue-600",
       basePricePerPerson: basePrice,
       hotelPricePerNight: hotelPrice,
+      hotelExtraPerPerson: hotelExtra,
       guidePricePerDay: guidePrice,
       groupPrices,
       noHotel,

@@ -86,6 +86,28 @@ test('otelsiz tur (noHotel): otel tanlansa ham narxga qo\'shilmaydi', () => {
   assert.equal(r.totalPrice, pricing.calculate(TOUR, { ...opts, withHotel: false }).totalPrice);
 });
 
+test('otel: 1 kishi narxi + har bir qo\'shimcha kishi (bolalar ham) uchun hotelExtraPerPerson', () => {
+  const tour = { ...TOUR, hotelPricePerNight: 500000, hotelExtraPerPerson: 300000 };
+  const hotel = (adults, children, durationDays) =>
+    pricing.calculate(tour, { durationDays, adults, children, withHotel: true, withGuide: false }).hotelTotal;
+  assert.equal(hotel(1, 0, 2), 500000);
+  assert.equal(hotel(2, 0, 2), 800000);
+  assert.equal(hotel(3, 0, 2), 1100000);
+  assert.equal(hotel(2, 1, 2), 1100000);
+  assert.equal(hotel(2, 0, 3), 800000 * 2, 'kechalar soniga ko\'paytiriladi');
+});
+
+test('otel: hotelExtraPerPerson = 0 — guruh hajmidan qat\'i nazar bitta narx', () => {
+  const r = pricing.calculate({ ...TOUR, hotelExtraPerPerson: 0 }, { durationDays: 2, adults: 4, withHotel: true, withGuide: false });
+  assert.equal(r.hotelTotal, 450000);
+});
+
+test('otel: hotelExtraPerPerson yo\'q bo\'lsa eski xona formulasi (2 kishiga 1 xona)', () => {
+  const r = pricing.calculate(TOUR, { durationDays: 2, adults: 3, withHotel: true, withGuide: false });
+  assert.equal(r.hotelExtraPerPerson, null);
+  assert.equal(r.hotelTotal, 450000 * 2);
+});
+
 test('brauzerda ham aynan shu formula ishlaydi (window.AureonPricing)', () => {
   const sandbox = { self: {} };
   vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'pricing.js'), 'utf-8'), sandbox);

@@ -267,7 +267,10 @@ function openTourModal(tourId) {
               ${dict.modalBase} <strong class="text-slate-900">${formatCurrency(tour.basePricePerPerson, currentLang)}</strong> ${dict.modalPerPerson}
             </div>
             ${tour.noHotel ? "" : `<div class="text-sm text-slate-600 mt-1">
-              ${dict.modalHotel} <strong class="text-slate-900">${formatCurrency(tour.hotelPricePerNight, currentLang)}</strong> ${dict.modalPerNight}
+              ${dict.modalHotel} <strong class="text-slate-900">${formatCurrency(tour.hotelPricePerNight, currentLang)}</strong> ${dict.modalPerNight}${
+                tour.hotelExtraPerPerson !== undefined && tour.hotelExtraPerPerson !== null
+                  ? ` <span class="text-slate-500">(1 ${currentLang === "ru" ? "чел." : currentLang === "en" ? "person" : "kishi"}; +${formatCurrency(tour.hotelExtraPerPerson, currentLang, { currency: "som" })} ${currentLang === "ru" ? "за каждого доп." : currentLang === "en" ? "per extra person" : "har bir qo'shimcha kishiga"})</span>`
+                  : ""}
             </div>`}
             <div class="text-sm text-slate-600 mt-1">
               ${dict.modalGuide} <strong class="text-sky-700">${formatCurrency(tour.guidePricePerDay || 200000, currentLang)}</strong> ${dict.modalPerDay}

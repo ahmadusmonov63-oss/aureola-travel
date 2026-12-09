@@ -1211,7 +1211,7 @@ function calculateBookingPrice() {
   // Narx formulasi pricing.js da (server ham aynan shu faylni ishlatadi)
   const {
     nights, baseTotal, hotelTotal, guideTotal,
-    hotelPricePerNight, guidePricePerDay, totalPrice: grandTotal
+    hotelPricePerNight, hotelExtraPerPerson, guidePricePerDay, totalPrice: grandTotal
   } = AureonPricing.calculate(tour, {
     durationDays: selectedDuration,
     adults: adultsCount,
@@ -1356,7 +1356,18 @@ function calculateBookingPrice() {
   // Karta ichidagi narx nishonlarini yangilash
   const hotelBadge = document.getElementById("hotel-price-badge");
   if (hotelBadge) {
-    hotelBadge.textContent = `+${formatCurrency(hotelPricePerNight, currentLang)} / ` + (currentLang === "ru" ? "ночь" : currentLang === "en" ? "night" : "kecha");
+    const nightLbl = currentLang === "ru" ? "ночь" : currentLang === "en" ? "night" : "kecha";
+    if (hotelExtraPerPerson !== null) {
+      // 1 kishi narxi + har bir qo'shimcha kishi: tanlangan guruh uchun 1 kechalik narxni ko'rsatamiz
+      const guests = adultsCount + childrenCount;
+      const groupPerNight = AureonPricing.calculate(tour, {
+        durationDays: 2, adults: adultsCount, children: childrenCount, withHotel: true, withGuide: false
+      }).hotelTotal;
+      const guestsLbl = currentLang === "ru" ? "чел." : currentLang === "en" ? (guests > 1 ? "people" : "person") : "kishi";
+      hotelBadge.textContent = `+${formatCurrency(groupPerNight, currentLang, { currency: "som" })} / ${nightLbl} (${guests} ${guestsLbl})`;
+    } else {
+      hotelBadge.textContent = `+${formatCurrency(hotelPricePerNight, currentLang)} / ${nightLbl}`;
+    }
   }
 
   const guideBadge = document.getElementById("guide-price-badge");

@@ -34,7 +34,7 @@
     }
   </style>
   <!-- Tailwind CSS (oldindan yig'ilgan: npm run build:css) -->
-  <link rel="stylesheet" href="styles.css?v=71d23154">
+  <link rel="stylesheet" href="styles.css?v=38ce07a1">
 </head>
 <body class="bg-slate-100 text-slate-800 antialiased font-sans min-h-screen flex flex-col">
 
@@ -759,20 +759,25 @@
           </div>
         </div>
 
-        <!-- 3 TA NARX BLOKI: Asosiy, Otel, Gid -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-amber-50 p-4 rounded-xl border border-amber-200">
+        <!-- NARX BLOKI: Asosiy, Otel (1 kishi + har bir qo'shimcha kishi), Gid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 bg-amber-50 p-4 rounded-xl border border-amber-200">
           <div>
             <label class="block font-bold text-amber-900 uppercase text-[11px] mb-1">Asosiy narx / 1 kishi (so'm) *</label>
             <input type="number" id="edit-tour-price-base" oninput="updateGroupPricePlaceholders()" min="10000" step="10000" required class="w-full bg-white border border-amber-300 rounded-xl px-3 py-2 font-bold focus:ring-2 focus:ring-amber-500 focus:outline-none text-xs">
           </div>
           <div>
-            <label class="block font-bold text-amber-900 uppercase text-[11px] mb-1">Otel narxi / 1 kecha (so'm) *</label>
-            <input type="number" id="edit-tour-price-hotel" min="10000" step="10000" required class="w-full bg-white border border-amber-300 rounded-xl px-3 py-2 font-bold focus:ring-2 focus:ring-amber-500 focus:outline-none text-xs">
+            <label class="block font-bold text-amber-900 uppercase text-[11px] mb-1">Otel / 1 kecha / 1 kishi (so'm) *</label>
+            <input type="number" id="edit-tour-price-hotel" oninput="updateHotelPriceHint()" min="10000" step="10000" required class="w-full bg-white border border-amber-300 rounded-xl px-3 py-2 font-bold focus:ring-2 focus:ring-amber-500 focus:outline-none text-xs">
+          </div>
+          <div>
+            <label class="block font-bold text-amber-900 uppercase text-[11px] mb-1">Otel: +1 kishi / kecha (so'm) *</label>
+            <input type="number" id="edit-tour-price-hotel-extra" oninput="updateHotelPriceHint()" min="0" step="10000" required class="w-full bg-white border border-amber-300 rounded-xl px-3 py-2 font-bold focus:ring-2 focus:ring-amber-500 focus:outline-none text-xs">
           </div>
           <div>
             <label class="block font-bold text-amber-900 uppercase text-[11px] mb-1">Gid narxi / 1 kun (so'm) *</label>
             <input type="number" id="edit-tour-price-guide" min="0" step="10000" required class="w-full bg-white border border-amber-300 rounded-xl px-3 py-2 font-bold focus:ring-2 focus:ring-amber-500 focus:outline-none text-xs">
           </div>
+          <p id="edit-tour-hotel-hint" class="text-[11px] text-amber-900/80 leading-snug" style="grid-column: 1 / -1;"></p>
           <label class="flex items-start gap-2.5 cursor-pointer select-none pt-1" style="grid-column: 1 / -1;">
             <input type="checkbox" id="edit-tour-no-hotel" onchange="updateNoHotelState()" class="mt-0.5 w-4 h-4 accent-amber-600 shrink-0">
             <span class="text-xs text-amber-950">
@@ -1334,7 +1339,7 @@
 
   <!-- Scripts (v4.0 - Ko'p tilli & Dual Valyuta) -->
   <script src="data.js?v=4.4"></script>
-  <script src="pricing.js?v=3"></script>
-  <script src="admin.js?v=4.4"></script>
+  <script src="pricing.js?v=4"></script>
+  <script src="admin.js?v=4.5"></script>
 </body>
 </html>

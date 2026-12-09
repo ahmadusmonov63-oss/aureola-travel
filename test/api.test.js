@@ -253,6 +253,19 @@ describe('turlarni boshqarish', () => {
     assert.equal((await api(base, 'POST', '/api/tours', { token, body: back })).status, 200);
   });
 
+  test('otel: +1 kishi narxi saqlanadi va buyurtmada ishlatiladi', async () => {
+    const tours = (await api(base, 'GET', '/api/tours')).json;
+    const zomin = { ...tours.find(t => t.id === 'zomin'), basePricePerPerson: 600000, groupPrices: {}, noHotel: false,
+      hotelPricePerNight: 500000, hotelExtraPerPerson: 300000 };
+    assert.equal((await api(base, 'POST', '/api/tours', { token, body: zomin })).status, 200);
+    const r = await api(base, 'POST', '/api/bookings', {
+      body: sampleBooking({ tourId: 'zomin', durationDays: 2, adults: 3, hotelOption: 'Otel bilan', guideOption: 'Gidsiz' })
+    });
+    // asosiy 3 x 600 000 x 1.85 + otel (500 000 + 2 x 300 000) x 1 kecha
+    assert.equal(r.json.booking.totalPrice, Math.round(3 * 600000 * 1.85) + 1100000);
+    assert.equal((await api(base, 'POST', '/api/tours', { token, body: { ...zomin, hotelExtraPerPerson: -1 } })).status, 400);
+  });
+
   test('noto\'g\'ri kishi soniga qarab narx rad etiladi', async () => {
     const tours = (await api(base, 'GET', '/api/tours')).json;
     const zomin = tours.find(t => t.id === 'zomin');

@@ -53,7 +53,7 @@
   }
 
   /**
-   * @param {object} tour  basePricePerPerson, hotelPricePerNight, guidePricePerDay, groupPrices, noHotel (ixtiyoriy)
+   * @param {object} tour  basePricePerPerson, hotelPricePerNight, guidePricePerDay, groupPrices, noHotel, hotelExtraPerPerson (ixtiyoriy)
    * @param {object} opts  { durationDays, adults, children, withHotel, withGuide }
    */
   function calculate(tour, opts) {
@@ -70,12 +70,21 @@
     const personBase = adultsBase.amount + (children * basePricePerPerson * 0.5);
     const baseTotal = Math.round(personBase * dayFactor);
 
-    // 2. Mehmonxona: kechalar soni x xonalar (2 kishiga 1 xona).
-    //    tour.noHotel = true bo'lsa (masalan, shahar bo'ylab kunduzgi tur) otel umuman yo'q.
+    // 2. Mehmonxona (tour.noHotel = true bo'lsa — masalan, shahar bo'ylab kunduzgi tur — otel umuman yo'q):
+    //    - tour.hotelExtraPerPerson qo'yilgan bo'lsa: 1 kishi narxi + har bir qo'shimcha kishi
+    //      (katta yoki bola) uchun hotelExtraPerPerson, kechalar soniga ko'paytiriladi;
+    //    - qo'yilmagan bo'lsa (eski turlar): kechalar x xonalar (2 kishiga 1 xona).
     const hotelPricePerNight = tour.hotelPricePerNight || DEFAULT_PRICES.hotelPricePerNight;
-    const roomsCount = Math.ceil((adults + children) / 2);
+    const guestsCount = adults + children;
+    const roomsCount = Math.ceil(guestsCount / 2);
     const hotelAvailable = !tour.noHotel;
-    const hotelTotal = (hotelAvailable && opts.withHotel && nights > 0) ? (hotelPricePerNight * nights * roomsCount) : 0;
+    const extra = Number(tour.hotelExtraPerPerson);
+    const hotelExtraPerPerson = (tour.hotelExtraPerPerson !== undefined && tour.hotelExtraPerPerson !== null &&
+      tour.hotelExtraPerPerson !== '' && Number.isFinite(extra) && extra >= 0) ? extra : null;
+    const hotelPerNightForGroup = hotelExtraPerPerson !== null
+      ? hotelPricePerNight + Math.max(0, guestsCount - 1) * hotelExtraPerPerson
+      : hotelPricePerNight * roomsCount;
+    const hotelTotal = (hotelAvailable && opts.withHotel && nights > 0) ? (hotelPerNightForGroup * nights) : 0;
 
     // 3. Gid xizmati: kunlar soni bo'yicha
     const guidePricePerDay = tour.guidePricePerDay || DEFAULT_PRICES.guidePricePerDay;
@@ -88,6 +97,7 @@
       basePricePerPerson,
       groupPriceApplied: adultsBase.fromTable,
       hotelAvailable,
+      hotelExtraPerPerson,
       hotelPricePerNight,
       guidePricePerDay,
       baseTotal,

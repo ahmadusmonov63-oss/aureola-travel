@@ -627,7 +627,7 @@ async function replaceAllToursInDb(tours) {
 }
 
 // --- 3.1 TUR MA'LUMOTLARINI TEKSHIRISH VA NARX HISOBLASH ---
-const PRICE_FIELDS = ['basePricePerPerson', 'hotelPricePerNight', 'guidePricePerDay'];
+const PRICE_FIELDS = ['basePricePerPerson', 'hotelPricePerNight', 'guidePricePerDay', 'hotelExtraPerPerson'];
 const MIN_DAYS = 1, MAX_DAYS = 4;      // booking.html da 1–4 kunlik tugmalar
 const MAX_ADULTS = 30, MAX_CHILDREN = 20; // booking.js dagi cheklovlar bilan bir xil
 
